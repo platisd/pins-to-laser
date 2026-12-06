@@ -67,7 +67,7 @@ The tool reads KiCad 6 or newer files:
 - a footprint (`.kicad_mod`), with its symbol file (`.kicad_sym`) for the pin names. Drop both files at once.
 - a `.zip` file with the KiCad files inside, as open source boards are often shared. The tool takes the board design from it, or else the footprint and its symbol files. Schematics, project files and KiCad backups in the zip are ignored.
 
-It finds the outline (the Edge.Cuts layer, or the footprint's outer drawing), the pin rows (through-hole pads in a straight line with equal spacing), the pin names (net names, then symbol pin names, then pad numbers) and, in a board design, openings for connectors, buttons, LEDs and antennas.
+It finds the outline (the Edge.Cuts layer, or the footprint's outer drawing), the pin rows (through-hole pads in a straight line with equal spacing), the pin names (net names, then symbol pin names, then pad numbers) and, in a board design, openings for connectors, buttons, LEDs and antennas. Tall parts (DIP chips, HC49 crystals, electrolytic capacitors) are listed as openings too, switched off: turn one on if the plate does not sit flat over it.
 If the board was drawn from the bottom side, use **Mirror**.
 
 Where to find KiCad files for common boards:

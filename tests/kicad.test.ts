@@ -16,6 +16,9 @@ describe("reading KiCad files", () => {
     expect(names).toEqual(expect.arrayContaining(["D0/RX", "D13", "A5", "VIN", "IOREF", "AREF"]));
     expect(board.openings.map((o) => o.id)).toEqual(expect.arrayContaining(["usb-b", "power-jack", "reset"]));
     expect(board.openings.map((o) => o.id)).not.toContain("part-J8");
+    const tall = board.openings.filter((o) => o.id === "part-U4" || o.id === "part-Y2");
+    expect(tall.map((o) => o.title).sort()).toEqual(["Chip ATMEGA328P-PU (U4)", "Crystal LFXTAL003240BULK (Y2)"]);
+    expect(tall.every((o) => !o.defaultOn)).toBe(true);
   });
 
   it("finds the double row of the Mega", () => {

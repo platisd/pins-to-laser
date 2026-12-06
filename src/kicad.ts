@@ -121,7 +121,13 @@ function boardFromPcb(root: SList, name: string): Board {
       if (box !== null) {
         const shape = kind === "Mounting hole" ? "circle" : "rect";
         // A lid needs no mounting holes, and they take room from labels: they start switched off.
-        openings.push({ id: `part-${fp.ref}`, title: `${kind} ${fp.ref}`, shape, box, defaultOn: kind !== "Mounting hole" });
+        // Tall parts often do not need an opening (the plate can rest on them): they start switched off too.
+        const tall = TALL_PARTS.has(kind);
+        const defaultOn = kind !== "Mounting hole" && !tall;
+        // Tall parts are named by their value ("Chip ATMEGA328P-PU (U4)"), so they are easy to find on the board.
+        const value = fp.value.trim();
+        const title = tall && value !== "" && value !== fp.ref ? `${kind} ${value} (${fp.ref})` : `${kind} ${fp.ref}`;
+        openings.push({ id: `part-${fp.ref}`, title, shape, box, defaultOn });
       }
     }
   }
@@ -256,11 +262,17 @@ function canHoldPinRows(fp: RawFootprint): boolean {
   return !NO_ROW_PREFIXES.has(prefixOf(fp.ref)) && !NO_ROW_LIBS.test(fp.lib);
 }
 
+// Bulky parts the plate may rest on: DIP chips, HC49 crystals, electrolytic capacitors.
+const TALL_PARTS = new Set(["Chip", "Crystal", "Capacitor"]);
+
 function openingKind(fp: RawFootprint): string | null {
   const prefix = prefixOf(fp.ref);
   const text = `${fp.lib} ${fp.value}`.toLowerCase();
   if (/jumper|fiducial|testpoint/.test(text)) return null;
   if (/mountinghole|mounting_hole/.test(text)) return "Mounting hole";
+  if (/package_dip/.test(text)) return "Chip";
+  if (/hc49/.test(text)) return "Crystal";
+  if (/cp_radial|cp_elec/.test(text)) return "Capacitor";
   if (/usb/.test(text)) return "USB";
   if (/barrel|dc.?jack|power.?jack|powersupply/.test(text)) return "Power jack";
   if (/antenna/.test(text) || prefix === "AE" || prefix === "ANT") return "Antenna";
