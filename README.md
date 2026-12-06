@@ -49,7 +49,7 @@ The page remembers your setup, and the page address holds it too, so you can boo
 It is named after the board, title and subtitle (e.g. `arduino-uno-r3-plant-watering-pinout-plate.zip`), unless you type your own **Project name**. The SVG gets the same name, inside the zip and when you download it on its own.
 Open it again with **Load project**, or drop it on the page, on any computer.
 
-In your laser software (e.g. Creality Falcon Design Space): set the black shapes to **engrave**, and the blue and red lines to **cut**.
+In your laser software (e.g. Creality Falcon Design Space): set the black shapes to **engrave** ("fill" in Design Space), and the blue and red lines to **cut**.
 The speed and power for your material are set there, not here.
 Run the layers in the order above: engrave, then cut the blue inner shapes, then cut the red outline last.
 Once the outline is cut the plate can move, and anything cut after that lands in the wrong place.
