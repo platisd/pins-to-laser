@@ -30,6 +30,7 @@ Openings let tall parts through: USB and power plugs, buttons, LEDs.
 
 You want to see where each wire goes while wiring, or remember what is connected where on a finished project.
 The names printed on a board are tiny, often hidden under the wires, and sometimes only on the bottom side.
+Even worse, you start labelling your wires with tape, the glue comes off and the wires get mixed up.<br>
 A plate puts big, readable names right next to the pins, and you can write your own names on it ("LED", "BTN", "PUMP").
 
 ## How?
