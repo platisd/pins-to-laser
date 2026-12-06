@@ -4,7 +4,7 @@ import { pointInPolygon, rectCenter, rectInsidePolygon } from "../src/geometry";
 import { MAX_TEXT_MM, MIN_TEXT_MM } from "../src/layout";
 import { EDGE_WOOD_MM, buildPlate } from "../src/plate";
 import { defaultSetup } from "../src/setup";
-import { CUT_COLOR, ENGRAVE_COLOR, plateSvg } from "../src/svg";
+import { CUT_COLOR, ENGRAVE_COLOR, INNER_CUT_COLOR, plateSvg } from "../src/svg";
 import { loadBuiltin, loadFiles, loadFont } from "./boards";
 
 function svgSize(svg: string): { width: number; height: number; viewWidth: number; viewHeight: number } {
@@ -14,9 +14,10 @@ function svgSize(svg: string): { width: number; height: number; viewWidth: numbe
   return { width, height, viewWidth, viewHeight };
 }
 
-function groups(svg: string): { cut: string; engrave: string } {
+function groups(svg: string): { innerCut: string; outlineCut: string; engrave: string } {
   return {
-    cut: svg.match(/<g id="cut"[^>]*>([\s\S]*?)<\/g>/)![1],
+    innerCut: svg.match(/<g id="cut-inner"[^>]*>([\s\S]*?)<\/g>/)![1],
+    outlineCut: svg.match(/<g id="cut-outline"[^>]*>([\s\S]*?)<\/g>/)![1],
     engrave: svg.match(/<g id="engrave"[^>]*>([\s\S]*?)<\/g>/)![1],
   };
 }
@@ -29,7 +30,7 @@ describe("SVG file", () => {
   ];
 
   for (const [name, load, setup] of cases) {
-    it(`has the real size and both groups: ${name}`, () => {
+    it(`has the real size and all layers: ${name}`, () => {
       const board = load();
       const plate = buildPlate(board, setup, loadFont());
       const svg = plateSvg(plate, board.name);
@@ -46,11 +47,18 @@ describe("SVG file", () => {
       expect(plateSides[0]).toBeGreaterThanOrEqual(boardSides[0] - 0.01);
       expect(plateSides[0]).toBeLessThan(boardSides[0] + 2 * EDGE_WOOD_MM);
 
-      const { cut, engrave } = groups(svg);
+      const { innerCut, outlineCut, engrave } = groups(svg);
       expect(svg).toContain(`stroke="${CUT_COLOR}"`);
+      expect(svg).toContain(`stroke="${INNER_CUT_COLOR}"`);
       expect(svg).toContain(`fill="${ENGRAVE_COLOR}"`);
-      expect(svg.match(/<g /g)).toHaveLength(2);
-      expect(cut).toMatch(/<(rect|path|circle) /);
+      expect(svg.match(/<g /g)).toHaveLength(3);
+      // Engrave, then the inner cuts, then the outline: once the outline is cut the plate can move.
+      expect(svg.indexOf('id="engrave"')).toBeLessThan(svg.indexOf('id="cut-inner"'));
+      expect(svg.indexOf('id="cut-inner"')).toBeLessThan(svg.indexOf('id="cut-outline"'));
+      expect(innerCut).toMatch(/<(rect|path|circle) /);
+      expect(innerCut.match(/<(rect|path|circle) /g)).toHaveLength(plate.innerCuts.length);
+      expect(outlineCut).toMatch(/<path d="M/);
+      expect(outlineCut.match(/<path /g)).toHaveLength(plate.outline.length);
       expect(engrave).toMatch(/<path d="M/);
       expect(engrave).not.toMatch(/<text/);
       expect(plate.labels.length).toBeGreaterThan(10);

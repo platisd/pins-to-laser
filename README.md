@@ -11,12 +11,13 @@ Board in. Labels on. Cut. 🪵
 It runs fully in the browser: **https://platisd.github.io/pins-to-laser/**<br>
 Your files never leave your computer. There is no server.
 
-You get one SVG file, at real size in millimetres, with two groups:
+You get one SVG file, at real size in millimetres, with three layers, in the order to run them:
 
-| Group       | Colour | What it is                                                                    |
-| ----------- | ------ | ----------------------------------------------------------------------------- |
-| **Cut**     | red    | Thin lines, no fill: the plate outline, the slots for the pins, the openings  |
-| **Engrave** | black  | Filled shapes: the pin labels, the lines from labels to pins, the title       |
+| Layer           | Colour | What it is                                                              |
+| --------------- | ------ | ----------------------------------------------------------------------- |
+| **Engrave**     | black  | Filled shapes: the pin labels, the lines from labels to pins, the title |
+| **Cut inner**   | blue   | Thin lines, no fill: the slots for the pins, the openings inside        |
+| **Cut outline** | red    | Thin lines, no fill: the plate outline, with any notches in it          |
 
 The plate has one long slot per pin row, not one hole per pin (small holes burn and close up in wood):
 
@@ -48,9 +49,10 @@ The page remembers your setup, and the page address holds it too, so you can boo
 It is named after the board, title and subtitle (e.g. `arduino-uno-r3-plant-watering-pinout-plate.zip`), unless you type your own **Project name**. The SVG gets the same name, inside the zip and when you download it on its own.
 Open it again with **Load project**, or drop it on the page, on any computer.
 
-In your laser software (e.g. Creality Falcon Design Space, LightBurn): set the black shapes to **engrave** and the red lines to **cut**.
+In your laser software (e.g. Creality Falcon Design Space): set the black shapes to **engrave**, and the blue and red lines to **cut**.
 The speed and power for your material are set there, not here.
-Cut the inner shapes before the outline. The file lists them in that order.
+Run the layers in the order above: engrave, then cut the blue inner shapes, then cut the red outline last.
+Once the outline is cut the plate can move, and anything cut after that lands in the wrong place.
 
 ### Labels
 
@@ -70,12 +72,12 @@ If the board was drawn from the bottom side, use **Mirror**.
 
 Where to find KiCad files for common boards:
 
-| Boards                                                                 | Where                                                                                                                                         |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arduino Uno R3, Uno R4, Leonardo, Micro, Nano, Mega 2560               | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards) by sabogalc (the `.kicad_pcb` file in each project folder)            |
+| Boards                                                                    | Where                                                                                                                                                           |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arduino Uno R3, Uno R4, Leonardo, Micro, Nano, Mega 2560                  | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards) by sabogalc (the `.kicad_pcb` file in each project folder)                             |
 | Espressif dev kits (ESP32-DevKitC, ESP32-S3-DevKitC, ESP32-C3-DevKitM, …) | [Espressif KiCad libraries](https://github.com/espressif/kicad-libraries): footprint in `footprints/Espressif.pretty`, symbols in `symbols/Espressif.kicad_sym` |
-| Some modules (for example the Arduino Nano)                           | The `Module` footprint library and the `MCU_Module` symbol library that come with KiCad                                                       |
-| Boards with Eagle, Altium or other files                               | Open them in KiCad (**File > Import**) and save as a KiCad board                                                                             |
+| Some modules (for example the Arduino Nano)                               | The `Module` footprint library and the `MCU_Module` symbol library that come with KiCad                                                                         |
+| Boards with Eagle, Altium or other files                                  | Open them in KiCad (**File > Import**) and save as a KiCad board                                                                                                |
 
 Cheap look-alike boards can have a different size from the original. Print the SVG on paper first and hold it on your board.
 
@@ -83,8 +85,8 @@ Cheap look-alike boards can have a different size from the original. Print the S
 
 | Board             | Source                                                                    | Notes                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Arduino Uno R3    | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards) | Wide slots. The USB, power and reset openings fit the original plugs (the KiCad files use USB-C).            |
-| Arduino Mega 2560 | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards) | Same as the Uno. The double row at the end gets one wide slot, with its labels in two columns.                  |
+| Arduino Uno R3    | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards)  | Wide slots. The USB, power and reset openings fit the original plugs (the KiCad files use USB-C).               |
+| Arduino Mega 2560 | [KiCad-Arduino-Boards](https://github.com/sabogalc/KiCad-Arduino-Boards)  | Same as the Uno. The double row at the end gets one wide slot, with its labels in two columns.                  |
 | ESP32-DevKitC     | [Espressif KiCad libraries](https://github.com/espressif/kicad-libraries) | Narrow slots. Fits the official ESP32-DevKitC V4. Look-alike boards such as the 30-pin "DevKit V1" may not fit. |
 
 A few labels start hidden, where they repeat other pins and have no room next to them: SDA and SCL on the Uno and Mega top row (same pins as A4/A5 and D20/D21), the extra 5V and GND pins of the Mega double row, and the six ESP32 pins that go to the flash memory chip.
@@ -115,14 +117,14 @@ npm run build     # static site in dist/
 
 Every push to `main` runs the tests and publishes the page to GitHub Pages (`.github/workflows/pages.yml`).
 
-| Where               | What is in it                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| `src/kicad.ts`      | Reads KiCad files into a simple board description (outline, pin rows, openings)    |
+| Where                  | What is in it                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `src/kicad.ts`         | Reads KiCad files into a simple board description (outline, pin rows, openings)         |
 | `src/builtinBoards.ts` | The built-in boards: pin names as printed on the board, openings for the original plugs |
-| `src/plate.ts`      | Turns the board description and your choices into slots, openings and the outline  |
-| `src/layout.ts`     | Picks the text size and places the labels                                          |
-| `src/svg.ts`        | Writes the SVG file                                                                |
-| `public/boards`     | Copies of the built-in board files, so the page does not depend on other sites     |
+| `src/plate.ts`         | Turns the board description and your choices into slots, openings and the outline       |
+| `src/layout.ts`        | Picks the text size and places the labels                                               |
+| `src/svg.ts`           | Writes the SVG file                                                                     |
+| `public/boards`        | Copies of the built-in board files, so the page does not depend on other sites          |
 
 To add a built-in board: put its KiCad files in `public/boards` and add an entry to `BUILTIN_BOARDS` in `src/builtinBoards.ts`.
 

@@ -13,7 +13,8 @@ test("makes a plate for a built-in board and downloads it", async ({ page }) => 
   expect(file.suggestedFilename()).toBe("arduino-uno-r3-pinout-plate.svg");
   const svg = readFileSync((await file.path())!, "utf8");
   expect(svg).toMatch(/width="[\d.]+mm"/);
-  expect(svg).toContain('<g id="cut"');
+  expect(svg).toContain('<g id="cut-inner"');
+  expect(svg).toContain('<g id="cut-outline"');
   expect(svg).toContain('<g id="engrave"');
 });
 

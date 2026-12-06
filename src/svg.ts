@@ -1,10 +1,13 @@
-// Writes the plate as an SVG file in millimetres, with one group to cut and one group to engrave.
+// Writes the plate as an SVG file in millimetres, with three layers in the order they should run:
+// engrave, cut the inner shapes, cut the outline. Each layer has its own colour, because laser software
+// often sorts layers by colour. Once the outline is cut the plate can move, so everything else comes first.
 
 import { fmt } from "./font";
 import type { Point, Polygon } from "./geometry";
 import type { CutShape, Plate } from "./plate";
 
 export const CUT_COLOR = "#ff0000";
+export const INNER_CUT_COLOR = "#0000ff";
 export const ENGRAVE_COLOR = "#000000";
 export const CUT_LINE_MM = 0.1;
 const PAGE_MARGIN_MM = 1;
@@ -27,7 +30,8 @@ export function cutShapeSvg(shape: CutShape): string {
 export interface SvgParts {
   width: number;
   height: number;
-  cut: string;
+  innerCut: string;
+  outlineCut: string;
   engrave: string;
 }
 
@@ -55,11 +59,8 @@ export function svgParts(plate: Plate): SvgParts {
   const width = b.right - b.left + 2 * PAGE_MARGIN_MM;
   const height = b.bottom - b.top + 2 * PAGE_MARGIN_MM;
   const move = (ring: Polygon) => ring.map((p) => ({ x: p.x + dx, y: p.y + dy }));
-  // Inner cuts come first, so the plate does not move before its holes are cut.
-  const cut = [
-    ...plate.innerCuts.map((shape) => cutShapeSvg(shiftShape(shape, dx, dy))),
-    ...plate.outline.map((poly) => `<path d="${poly.map((ring) => ringPath(move(ring))).join("")}"/>`),
-  ].join("\n    ");
+  const innerCut = plate.innerCuts.map((shape) => cutShapeSvg(shiftShape(shape, dx, dy))).join("\n    ");
+  const outlineCut = plate.outline.map((poly) => `<path d="${poly.map((ring) => ringPath(move(ring))).join("")}"/>`).join("\n    ");
   const engrave = [
     ...plate.labels.map((label) => label.path),
     ...plate.lines,
@@ -67,7 +68,7 @@ export function svgParts(plate: Plate): SvgParts {
   ]
     .map((d) => `<path d="${shiftPath(d, dx, dy)}"/>`)
     .join("\n    ");
-  return { width, height, cut, engrave };
+  return { width, height, innerCut, outlineCut, engrave };
 }
 
 export function plateSvg(plate: Plate, name: string): string {
@@ -75,11 +76,14 @@ export function plateSvg(plate: Plate, name: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${fmt(parts.width)}mm" height="${fmt(parts.height)}mm" viewBox="0 0 ${fmt(parts.width)} ${fmt(parts.height)}">
   <title>${escapeXml(name)} pinout plate</title>
-  <g id="cut" inkscape:label="Cut" inkscape:groupmode="layer" fill="none" stroke="${CUT_COLOR}" stroke-width="${CUT_LINE_MM}">
-    ${parts.cut}
-  </g>
-  <g id="engrave" inkscape:label="Engrave" inkscape:groupmode="layer" fill="${ENGRAVE_COLOR}" stroke="none">
+  <g id="engrave" inkscape:label="1 Engrave" inkscape:groupmode="layer" fill="${ENGRAVE_COLOR}" stroke="none">
     ${parts.engrave}
+  </g>
+  <g id="cut-inner" inkscape:label="2 Cut inner" inkscape:groupmode="layer" fill="none" stroke="${INNER_CUT_COLOR}" stroke-width="${CUT_LINE_MM}">
+    ${parts.innerCut}
+  </g>
+  <g id="cut-outline" inkscape:label="3 Cut outline" inkscape:groupmode="layer" fill="none" stroke="${CUT_COLOR}" stroke-width="${CUT_LINE_MM}">
+    ${parts.outlineCut}
   </g>
 </svg>
 `;
